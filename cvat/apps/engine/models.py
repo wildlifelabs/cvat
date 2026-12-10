@@ -1187,6 +1187,8 @@ class RelatedFile(models.Model):
         null=True,
     )
     path = models.CharField(max_length=1024)
+    intrinsic_matrix = FloatArrayField(blank=True)
+    extrinsic_matrix = FloatArrayField(blank=True)
     images = models.ManyToManyField(
         Image, related_name="related_files", related_query_name="related_file"
     )
@@ -1752,6 +1754,7 @@ class Profile(models.Model):
 class Issue(TimestampedModel, AssignableModel):
     frame = models.PositiveIntegerField()
     position = FloatArrayField()
+    metadata = models.JSONField(null=True, blank=True)
     job = models.ForeignKey(
         Job, related_name="issues", related_query_name="issue", on_delete=models.CASCADE
     )

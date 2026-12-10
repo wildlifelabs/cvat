@@ -16,6 +16,310 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-2.85.0'></a>
+## \[2.85.0\] - 2026-12-09
+
+### Added
+
+- What's New popup, documentation history, and API for release notes and announcements
+  (<https://github.com/cvat-ai/cvat/pull/11436>)
+
+- \[SDK\] `TaskDataset.iter_samples`, and with it auto-annotation and AI agents,
+  can read frames of video tasks. This requires the OpenH264 2.x library
+  (<https://github.com/cvat-ai/cvat/pull/11421>)
+
+- Zooming and moving capabilities for related images in the 3D annotation workspace.
+  (<https://github.com/cvat-ai/cvat/pull/11527>)
+
+- Organization owners can transfer ownership to an active maintainer with
+  the new **Transfer ownership** action on the organization page
+  (<https://github.com/cvat-ai/cvat/pull/11529>)
+- \[Server API\] `GET /api/memberships` can filter memberships by `is_active`
+  (<https://github.com/cvat-ai/cvat/pull/11529>)
+
+- Advanced browser caching for frames, previews, and context images
+  (<https://github.com/cvat-ai/cvat/pull/11533>)
+
+- \[SDK\] `Task.import_annotations()`, `Job.import_annotations()` and `Project.import_dataset()`
+  can import a file from a cloud storage with the `location` and `cloud_storage_id` arguments
+  (<https://github.com/cvat-ai/cvat/pull/11542>)
+
+- `cvat-cli function create-native` accepts `--preview-file` for a custom preview and `--description-file` for a
+  Markdown description.
+  (<https://github.com/cvat-ai/cvat/pull/11568>)
+
+- \[CLI\] `cvat-cli openh264 install`, `remove [<major> | all]` and `status` download
+  Cisco's OpenH264 library, delete downloaded copies, or list the libraries found and show
+  which one is used to read video tasks
+  (<https://github.com/cvat-ai/cvat/pull/11550>)
+
+- A page-size selector for key points in the area-dependent IoU threshold editor
+  (<https://github.com/cvat-ai/cvat/pull/11554>)
+
+- Added a customizable shortcut (Shift+V by default) to expand the hovered view or restore the grid layout
+  when a task is displayed in a grid layout in the 2D or 3D annotation workspace
+  (<https://github.com/cvat-ai/cvat/pull/11553>)
+
+### Changed
+
+- Camera rays are now created with a dedicated tool in the 3D annotation workspace, rather than by clicking
+  calibrated related images directly.
+  (<https://github.com/cvat-ai/cvat/pull/11527>)
+
+- `PATCH /api/organizations/{id}` rejects unknown fields with 403
+  instead of ignoring them
+  (<https://github.com/cvat-ai/cvat/pull/11529>)
+
+- Video chunk quality is now mapped evenly from the 1..100 range to
+  the H.264 quantizer range 51..1
+  (<https://github.com/cvat-ai/cvat/pull/11559>)
+
+- Analytics records interactive Nuclio function calls before execution.
+  (<https://github.com/cvat-ai/cvat/pull/11581>)
+
+### Fixed
+
+- Database connections leaking when annotation guide assets and other files
+  served through nginx were downloaded
+  (<https://github.com/cvat-ai/cvat/pull/11373>)
+
+- Fixed occasional black initial scenes and improved default camera framing in the 3D annotation workspace.
+  (<https://github.com/cvat-ai/cvat/pull/11501>)
+
+- \[Server API\] Declining an organization invitation that was already accepted
+  no longer removes the membership; the request now returns 400
+  (<https://github.com/cvat-ai/cvat/pull/11516>)
+
+- Fixed 3D camera control shortcuts in the annotation workspace to respect user-configured bindings
+  and refreshed the camera control buttons to better reflect their actions.
+  (<https://github.com/cvat-ai/cvat/pull/11530>)
+
+- \[SDK\] Importing a local annotation file into a task, job or project with a cloud source storage
+  no longer fails
+  (<https://github.com/cvat-ai/cvat/pull/11542>)
+
+- The Frames table and pagination now stay inside the Quality Control Management panel.
+  The summary cards no longer cause an extra horizontal scrollbar.
+  (<https://github.com/cvat-ai/cvat/pull/11554>)
+
+- Fixed cases where **Remove underlying pixels** left overlapping pixels after editing or redrawing an existing mask.
+  (<https://github.com/cvat-ai/cvat/pull/11558>)
+
+### Security
+
+- Fixed an XSS vulnerability involving bug tracker URLs
+  (<https://github.com/cvat-ai/cvat/security/advisories/GHSA-7prg-qh7g-45jp>)
+
+<a id='changelog-2.84.0'></a>
+## \[2.84.0\] - 2026-11-24
+
+### Added
+
+- An option to upload camera calibration data for related images of 3D point clouds at
+  task creation. A custom CVAT format and Supervisely JSON sidecars are supported.
+  (<https://github.com/cvat-ai/cvat/pull/11428>)
+- Camera ray visualization in the 3D annotation workspace, enabling users to create
+  a ray by selecting a point in a calibrated related image
+  (<https://github.com/cvat-ai/cvat/pull/11428>)
+
+- Built-in model previews, consistent resource-card layouts and ID overlays, local model search, sorting and
+  filtering, and a model details dialog
+  (<https://github.com/cvat-ai/cvat/pull/11458>)
+
+- Open project and job cards in a new browser tab with the middle mouse button
+  (<https://github.com/cvat-ai/cvat/pull/11458>)
+
+- Project cuboid annotations from a 3D point cloud onto calibrated related 2D images.
+  (<https://github.com/cvat-ai/cvat/pull/11498>)
+
+### Changed
+
+- \[SDK\] The minimum required urllib3 version is now 2.3.0
+  (<https://github.com/cvat-ai/cvat/pull/11495>)
+
+- Updated the illustration in the GitHub star prompt.
+  (<https://github.com/cvat-ai/cvat/pull/11494>)
+
+- \[Compose, Helm\] The default Redis version is updated to 7.2.17
+  (<https://github.com/cvat-ai/cvat/pull/11514>)
+
+### Fixed
+
+- Leaving a job without saving now warns about unsaved deleted/restored frames,
+  not only unsaved annotations
+  (<https://github.com/cvat-ai/cvat/pull/11334>)
+
+- Task creation uses only the currently selected data source when files are selected in multiple tabs
+  (<https://github.com/cvat-ai/cvat/pull/11351>)
+
+- The YOLOv7 ONNX serverless function no longer returns inverted rectangles for
+  detections that fall outside the image
+  (<https://github.com/cvat-ai/cvat/pull/11374>)
+
+- Import of a 3d project with related images ending with an exception
+  (<https://github.com/cvat-ai/cvat/pull/11428>)
+- Missing related images if 3d task is created from a cloud storage by manifest
+  (<https://github.com/cvat-ai/cvat/pull/11428>)
+- Backup-restore 3d task originally created from an archive created on MacOS
+  ending with an exception
+  (<https://github.com/cvat-ai/cvat/pull/11428>)
+
+- Model preview dragging and stale model selections
+  (<https://github.com/cvat-ai/cvat/pull/11458>)
+
+- Model action-menu visibility and bulk selection excluding non-actionable system models
+  (<https://github.com/cvat-ai/cvat/pull/11458>)
+
+- Inconsistent project card preview heights when the project owner is missing
+  (<https://github.com/cvat-ai/cvat/pull/11458>)
+
+- Slow quality report list requests with many quality reports in the database
+  (<https://github.com/cvat-ai/cvat/pull/11490>)
+
+- Restored dragging the selection bounding box while the Select objects tool is active.
+  (<https://github.com/cvat-ai/cvat/pull/11491>)
+
+- \[CLI\] Fixed a possible hang during agent shutdown
+  (<https://github.com/cvat-ai/cvat/pull/11495>)
+
+- Reduced delays when drawing and editing polygons with many vertices.
+  (<https://github.com/cvat-ai/cvat/pull/11497>)
+
+<a id='changelog-2.83.0'></a>
+## \[2.83.0\] - 2026-11-12
+
+### Added
+
+- Page-scoped state retention for tables and filter builders, preserving filters,
+  search, sorting, column visibility, and pagination across remounts.
+  Enabled for the validation frame table on the quality control page.
+  (<https://github.com/cvat-ai/cvat/pull/11392>)
+
+- Requirement names in annotation quality conflict cards.
+  Names can also be shown in conflict tooltips by enabling
+  `Settings` → `Workspace` → `Show requirements in conflict tooltips` (turned off by default)
+  (<https://github.com/cvat-ai/cvat/pull/11423>)
+
+### Fixed
+
+- Unhandled Django exceptions are now included in server exception events
+  (<https://github.com/cvat-ai/cvat/pull/11384>)
+
+<a id='changelog-2.82.0'></a>
+## \[2.82.0\] - 2026-11-05
+
+### Added
+
+- An option to configure a variable IoU threshold that depends on the GT annotation area
+  in annotation quality checks.
+  (<https://github.com/cvat-ai/cvat/pull/11308>)
+
+- Added an option to check object boundaries using the Boundary F1 metric in quality checks.
+  Available for bounding boxes, ellipses, polygons, masks, and polylines.
+  (<https://github.com/cvat-ai/cvat/pull/11366>)
+
+### Changed
+
+- \[Server API\] Quality requirements now allow to select the object similarity metric used.
+  OKS and IoU use different configuration options for the similarity metric threshold:
+  IoU - `iou_threshold`; OKS - `oks_threshold`. The existing IoU thresholds for points are moved.
+  (<https://github.com/cvat-ai/cvat/pull/11366>)
+
+### Fixed
+
+- The image is no longer darkened when a conflict is highlighted with the grid enabled
+  (<https://github.com/cvat-ai/cvat/pull/11368>)
+
+- Skeletons are now compared in the image space when the _Point size base_ quality setting
+  is set to _Image size_, which allows matching skeletons whose bounding boxes don't overlap,
+  e.g. skeletons with a single visible point
+  (<https://github.com/cvat-ai/cvat/pull/11415>)
+
+### Security
+
+- Fixed a permission problem that could allow users who were removed from
+  an organization to still perform auto-annotation on tasks and jobs in
+  that organization
+  (<https://github.com/cvat-ai/cvat/pull/11389>)
+
+- Prevented users with global worker role that were removed from
+  an organization from accessing jobs in that organization to which
+  they were previously assigned
+  (<https://github.com/cvat-ai/cvat/pull/11414>)
+
+<a id='changelog-2.81.0'></a>
+## \[2.81.0\] - 2026-10-28
+
+### Added
+
+- \[Server API\] Replica jobs can be deleted (`DELETE /api/jobs/{id}`)
+  (<https://github.com/cvat-ai/cvat/pull/11321>)
+
+- \[Server API\] Replica jobs can be created (`POST /api/jobs`)
+  (<https://github.com/cvat-ai/cvat/pull/11328>)
+- The "Add replicas" job action, which adds the specified number of replica jobs
+  to each selected annotation job
+  (<https://github.com/cvat-ai/cvat/pull/11328>)
+
+- Hold Ctrl while using intelligent scissors to draw straight segments
+  (<https://github.com/cvat-ai/cvat/pull/11362>)
+
+### Changed
+
+- Made moving and pasting many selected objects smoother in the 2D annotation workspace
+  (<https://github.com/cvat-ai/cvat/pull/11295>)
+
+- \[SDK\] The `python-dateutil` package is no longer a dependency
+  (<https://github.com/cvat-ai/cvat/pull/11337>)
+
+- \[Server API\] Frames can no longer be deleted or restored in replica jobs
+  (`PATCH /api/jobs/{id}/data/meta`)
+  (<https://github.com/cvat-ai/cvat/pull/11344>)
+
+- Reformatted canvas hints with headings, tips, action lists, and highlighted controls
+  (<https://github.com/cvat-ai/cvat/pull/11362>)
+
+### Removed
+
+- Removed the Block button, its shortcut, and the option to postpone AI and OpenCV interaction algorithms
+  (<https://github.com/cvat-ai/cvat/pull/11362>)
+
+### Fixed
+
+- Fixed the brush cursor disappearing when restarting editing of the same mask
+  (<https://github.com/cvat-ai/cvat/pull/11298>)
+
+- Prevented context menus from opening when right-clicking resize or rotation handles
+  in the 2D annotation workspace, including when using Ctrl-click on macOS
+  (<https://github.com/cvat-ai/cvat/pull/11350>)
+
+- Internal links in Markdown notifications can now be opened in a new tab or copied using browser link actions
+  (<https://github.com/cvat-ai/cvat/pull/11363>)
+
+- Quality settings and requirement copies with attribute rules for deleted attributes
+  could not be saved, such rules are now highlighted in the requirement form
+  (<https://github.com/cvat-ai/cvat/pull/11369>)
+
+- Improved display in the UI for server validation errors (displayed as `[object Object]`)
+  (<https://github.com/cvat-ai/cvat/pull/11369>)
+
+- Kept single-object and selection context menus fully opaque and highlighted while dropdowns are open.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+- Made the selection box visible in bitmap mode.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+- Preserved selected objects in the sidebar when hiding them and restored the selection box when showing them again.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+- Entered Select objects mode when selecting objects with Ctrl/Cmd-click.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+- Made plain canvas clicks clear selection and dragging draw a new selection box in Select objects mode.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+- Kept context menu details accessible when expanded near the bottom of the viewport.
+  (<https://github.com/cvat-ai/cvat/pull/11376>)
+
+- \[Helm\] Pull PostgreSQL, ClickHouse, and Redis images from Docker Hub to prevent
+  Helm CI failures caused by ECR Public anonymous download limits.
+  (<https://github.com/cvat-ai/cvat/pull/11378>)
+
 <a id='changelog-2.80.0'></a>
 ## \[2.80.0\] - 2026-10-21
 
