@@ -1,0 +1,69 @@
+# Local override: build the server image from this checkout instead of
+# relying on a pulled cvat/server image, and keep the Cloudflare tunnel.
+# Also folds in the .cvat-data volume bindings for this machine (the
+# /media/... paths from the base file don't exist on macOS), so this file
+# replaces docker-compose.local-data.yml when used together with
+# docker-compose.yml.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.local-cloudflare.yml up -d --build
+#
+# Rebuild after code changes with the same --build flag (or
+# `... build cvat_server && ... up -d`). The built image is tagged
+# cvat/server:${CVAT_VERSION:-dev}, which `make test` retags for the CI image.
+
+x-server-build: &server-build
+  context: .
+  dockerfile: Dockerfile
+  args:
+    http_proxy:
+    https_proxy:
+    socks_proxy:
+    CLAM_AV:
+    CVAT_DEBUG_ENABLED:
+    COVERAGE_PROCESS_START:
+
+services:
+  cloudflared:
+    # The token already reaches the container as TUNNEL_TOKEN; passing it on
+    # the command line too only leaks it into `docker inspect`.
+    command: tunnel --no-autoupdate run
+
+  cvat_server:
+    build: *server-build
+
+  cvat_worker_utils:
+    build: *server-build
+
+  cvat_worker_import:
+    build: *server-build
+
+  cvat_worker_export:
+    build: *server-build
+
+  cvat_worker_annotation:
+    build: *server-build
+
+  cvat_worker_webhooks:
+    build: *server-build
+
+  cvat_worker_quality_reports:
+    build: *server-build
+
+  cvat_worker_chunks:
+    build: *server-build
+
+  cvat_worker_consensus:
+    build: *server-build
+
+volumes:
+  cvat_data:
+    driver_opts:
+      type: none
+      device: ${PWD}/.cvat-data/cvat
+      o: bind
+  cvat_share:
+    driver_opts:
+      type: none
+      device: ${PWD}/.cvat-data/anno
+      o: bind
