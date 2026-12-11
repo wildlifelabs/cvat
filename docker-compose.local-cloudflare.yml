@@ -11,6 +11,17 @@
 # Rebuild after code changes with the same --build flag (or
 # `... build cvat_server && ... up -d`). The built image is tagged
 # cvat/server:${CVAT_VERSION:-dev}, which `make test` retags for the CI image.
+#
+# ---------------------------------------------------------------------------
+# REQUIRED .env ENTRIES (this file hard-fails when they are missing; they are
+# deliberately NOT made required in docker-compose.yml because CI runs the
+# base file without a .env):
+#   FUNNEL_TOKEN   Cloudflare tunnel token (Zero Trust -> Tunnels)
+#   CVAT_HOST      public hostname, e.g. anno.pixolut.com
+#   EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD
+#                  SMTP credentials; settings-2.78.0.py refuses to start the
+#                  server without them
+# ---------------------------------------------------------------------------
 
 x-server-build: &server-build
   context: .
@@ -19,23 +30,36 @@ x-server-build: &server-build
     http_proxy:
     https_proxy:
     socks_proxy:
-    CLAM_AV:
+    # Installs clamscan + the ClamAV database (engine/utils.py:av_scan_paths
+    # scans uploaded datasets/backups when CLAM_AV=yes is in the environment).
+    # Note: the build runs freshclam, so it downloads the virus DB (~100 MB).
+    CLAM_AV: 'yes'
     CVAT_DEBUG_ENABLED:
     COVERAGE_PROCESS_START:
 
+# Env for services that open uploaded archives (server upload serializers and
+# the import worker call av_scan_paths()).
+x-av-env: &av-env
+  CLAM_AV: 'yes'
+
 services:
   cloudflared:
-    # The token already reaches the container as TUNNEL_TOKEN; passing it on
-    # the command line too only leaks it into `docker inspect`.
-    command: tunnel --no-autoupdate run
+    # Hard-fail with a clear message instead of running a dead tunnel.
+    environment:
+      TUNNEL_TOKEN: ${FUNNEL_TOKEN:?set FUNNEL_TOKEN in .env (Cloudflare Zero Trust -> Tunnels)}
 
   cvat_server:
     build: *server-build
-
-  cvat_worker_utils:
-    build: *server-build
+    environment:
+      <<: *av-env
+      CVAT_HOST: ${CVAT_HOST:?set CVAT_HOST in .env (public hostname)}
 
   cvat_worker_import:
+    build: *server-build
+    environment:
+      <<: *av-env
+
+  cvat_worker_utils:
     build: *server-build
 
   cvat_worker_export:

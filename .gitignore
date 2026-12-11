@@ -81,3 +81,9 @@ cvat-ui/dist
 **/!.yarn/releases
 **/!.yarn/sdks
 **/!.yarn/versions
+
+# Local machine data (volume binds from docker-compose.local-cloudflare.yml)
+.cvat-data/
+
+# Local environment file (contains secrets: tunnel token, SMTP password)
+.env
