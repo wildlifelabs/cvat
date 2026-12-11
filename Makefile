@@ -54,3 +54,25 @@ attach: ## attach to server
 deploy-tracker: ## Deploy tracker serverless function
 	cd serverless;./deploy_cpu.sh onnx/cvat/tracker/nuclio/
 
+report: ## Annotation activity & coverage report (ARGS="--since 2026-01-01 --project 1 --format csv")
+	docker exec -t cvat_server python manage.py report_activity $(ARGS)
+	@echo "Finished"
+	@date +"%F %T"
+
+report-csv: ## Export the annotation report to report.csv on the host
+	docker exec -t cvat_server python manage.py report_activity --format csv $(ARGS) > report.csv
+	@echo "Finished"
+	@date +"%F %T"
+
+CVAT_VERSION ?= dev
+
+test: ## Run backend unit tests and print the code coverage report (TESTS=cvat.apps by default, e.g. TESTS=cvat.apps.engine.tests.test_reporting)
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml build cvat_server
+	docker tag cvat/server:$(CVAT_VERSION) cvat/server:local
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.ci.yml build cvat_ci
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d cvat_opa cvat_server cvat_db
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.ci.yml run --rm cvat_ci /bin/bash \
+		-c 'coverage run manage.py test $(or $(TESTS),cvat.apps) -v 2 && coverage report'
+	@echo "Finished"
+	@date +"%F %T"
+
