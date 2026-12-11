@@ -1,0 +1,49 @@
+metadata:
+  name: onnx-cvat-yolov8-tracker
+  namespace: cvat
+  annotations:
+    name: YOLOv8 + SORT giraffe tracker
+    type: tracker
+    spec: |
+      [
+        { "id": 0, "name": "giraffe", "type": "rectangle" }
+      ]
+spec:
+  description: CPU YOLOv8n detector + SORT multi-object tracker for giraffes (COCO class 23)
+  runtime: 'python:3.10'
+  handler: main:handler
+  eventTimeout: 60s
+  logLevel: debug
+
+  build:
+    image: cvat.onnx.cvat.yolov8-tracker
+    baseImage: ubuntu:22.04
+
+    directives:
+      preCopy:
+        - KIND: RUN
+          VALUE: apt-get update && apt-get install --no-install-recommends -y wget python3-pip python-is-python3 && rm -rf /var/lib/apt/lists/*
+        - KIND: WORKDIR
+          VALUE: /opt/nuclio
+        - KIND: RUN
+          VALUE: wget https://huggingface.co/Kalray/yolov8/resolve/main/yolov8n.onnx 
+        - KIND: RUN
+          VALUE: pip install onnxruntime numpy opencv-python-headless pillow pyyaml --no-cache-dir
+        - KIND: RUN
+          VALUE: pip install debugpy
+
+  triggers:
+    myHttpTrigger:
+      numWorkers: 2
+      kind: 'http'
+      workerAvailabilityTimeoutMilliseconds: 10000
+      attributes:
+        maxRequestBodySize: 268435456 # 256MB
+
+  platform:
+    attributes:
+      restartPolicy:
+        name: always
+        maximumRetryCount: 3
+      mountMode: volume
+
