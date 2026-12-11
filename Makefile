@@ -34,8 +34,18 @@ start: ## Start Local Docker Instances
 	@echo "Finished"
 	@date +"%F %T"
 
-run: ## Start Local Docker Instances
-	docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up
+local: ## Build the server image from this checkout and start (Cloudflare tunnel)
+	docker compose -f docker-compose.yml -f docker-compose.local-cloudflare.yml -f components/serverless/docker-compose.serverless.yml up -d --build
+	@echo "Finished"
+	@date +"%F %T"
+
+remote: ## Start with pulled cvat/server images (no local build)
+	docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up -d
+	@echo "Finished"
+	@date +"%F %T"
+
+run: ## Start Local Docker Instances (local build, Cloudflare tunnel)
+	docker compose -f docker-compose.yml -f docker-compose.local-cloudflare.yml -f components/serverless/docker-compose.serverless.yml up
 	# docker compose run --rm project start --build
 	@echo "Finished"
 	@date +"%F %T"
