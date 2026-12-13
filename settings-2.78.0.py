@@ -21,7 +21,7 @@ DEBUG = False
 # Host header validation. The Cloudflare tunnel forwards the original Host
 # header (CVAT_HOST, e.g. anno.pixolut.com); the localhost entries keep
 # in-container and port-forwarded checks (docker exec, 127.0.0.1) working.
-ALLOWED_HOSTS = [h for h in (os.getenv("CVAT_HOST", ""), "localhost", "127.0.0.1") if h]
+ALLOWED_HOSTS = [h for h in (os.getenv("CVAT_HOST", ""), "localhost", "127.0.0.1", "cvat-server") if h]
 
 # Django-sendfile:
 # https://github.com/moggers87/django-sendfile2

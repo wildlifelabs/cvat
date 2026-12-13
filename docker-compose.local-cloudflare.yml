@@ -53,6 +53,8 @@ services:
     environment:
       <<: *av-env
       CVAT_HOST: ${CVAT_HOST:?set CVAT_HOST in .env (public hostname)}
+    volumes:
+      - ./settings-2.78.0.py:/opt/cvat/cvat/settings/production.py:ro
 
   cvat_worker_import:
     build: *server-build
@@ -81,13 +83,23 @@ services:
     build: *server-build
 
 volumes:
+  cvat_db:
   cvat_data:
     driver_opts:
       type: none
-      device: ${PWD}/.cvat-data/cvat
+      device: /media/data/cvat
       o: bind
+  cvat_keys:
+  cvat_logs:
+  cvat_inmem_db:
+  cvat_events_db:
+  cvat_cache_db:
   cvat_share:
     driver_opts:
       type: none
-      device: ${PWD}/.cvat-data/anno
+      device: /media/data/anno
       o: bind
+
+networks:
+  cvat:
+

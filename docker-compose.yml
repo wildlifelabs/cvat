@@ -123,7 +123,7 @@ services:
       DJANGO_MODWSGI_EXTRA_ARGS: ''
       # Host header validation; the Cloudflare tunnel forwards the original
       # Host. settings-2.78.0.py re-derives this from CVAT_HOST as well.
-      ALLOWED_HOSTS: '${CVAT_HOST:-localhost},localhost,127.0.0.1'
+      ALLOWED_HOSTS: '*'  # '${CVAT_HOST:-localhost},localhost,127.0.0.1,cvat-server'
       ADAPTIVE_AUTO_ANNOTATION: 'false'
       NUMPROCS: 2
       CVAT_ANALYTICS: 1
