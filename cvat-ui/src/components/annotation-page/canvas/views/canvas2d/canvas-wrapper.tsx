@@ -23,10 +23,11 @@ import {
 } from 'cvat-canvas-wrapper';
 import { Canvas3d } from 'cvat-canvas3d-wrapper';
 import {
-    AnnotationConflict, ObjectState, ObjectType, ShapeType, QualityConflict, getCore,
+    ObjectState, ObjectType, ShapeType, QualityConflict, getCore,
 } from 'cvat-core-wrapper';
 import { openZLayerInObjectsSidebar, scrollAndExpandState } from 'utils/objects-sidebar';
 import getHiddenZLayers from 'utils/get-hidden-z-layers';
+import { findConflictAnnotation } from 'utils/quality';
 import config from 'config';
 import CVATTooltip from 'components/common/cvat-tooltip';
 import FrameTags from 'components/annotation-page/tag-annotation-workspace/frame-tags';
@@ -130,6 +131,7 @@ interface StateToProps {
     sidebarCollapsed: boolean;
     automaticBordering: boolean;
     snapToPoint: boolean;
+    snapToolsDisabled: boolean;
     adaptiveZoom: boolean;
     intelligentPolygonCrop: boolean;
     switchableAutomaticBordering: boolean;
@@ -183,7 +185,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
                 activeControl, instance: canvasInstance, ready: canvasIsReady, activeObjectHidden,
             },
             drawing: { activeLabelID, activeObjectType },
-            job: { instance: jobInstance },
+            job: { instance: jobInstance, labels },
             player: {
                 frame: { data: frameData, number: frame },
                 frameAngles,
@@ -240,6 +242,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
         canvasInstance,
         jobInstance,
         frameData,
+        snapToolsDisabled: !labels.length || !!frameData?.deleted,
         frameAngle: frameAngles[frame - jobInstance.startFrame],
         canvasIsReady,
         frame,
@@ -602,12 +605,11 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
                 ?.severity as unknown as HighlightSeverity;
 
             const highlightedObjects = (highlightedConflict?.annotationConflicts || [])
-                .map((conflict: AnnotationConflict) => annotations
-                    .find((state) => state.serverID === conflict.serverID && state.objectType === conflict.type),
-                ).filter((state: ObjectState | undefined) => !!state) as ObjectState[];
-            const highlightedClientIDs = highlightedObjects.map((state) => state?.clientID) as number[];
+                .map((conflict) => findConflictAnnotation(annotations, conflict))
+                .filter((state): state is ObjectState => !!state);
+            const highlightedClientIDs = highlightedObjects.map((state) => state.clientID);
 
-            const highlightedTags = highlightedObjects.some((state) => state?.objectType === ObjectType.TAG);
+            const highlightedTags = highlightedObjects.some((state) => state.objectType === ObjectType.TAG);
             if (highlightedTags && prevProps.highlightedConflict) {
                 canvasInstance.highlight([], null);
             } else if (!highlightedTags) {
@@ -663,7 +665,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             canvasInstance.bitmap(showBitmap);
         }
 
-        if (prevProps.frameAngle !== frameAngle) {
+        // Deleted frames reset the canvas angle, so synchronize it after frame changes too.
+        if (prevProps.frameAngle !== frameAngle || prevProps.frameData !== frameData) {
             canvasInstance.rotate(frameAngle);
             if (prevProps.frameData === frameData) {
                 // explicitly rotated, not a new frame
@@ -1316,6 +1319,7 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             keyMap,
             automaticBordering,
             snapToPoint,
+            snapToolsDisabled,
             showTagsOnFrame,
             canvasIsReady,
             annotations,
@@ -1361,11 +1365,15 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
         const handlers: Record<keyof typeof componentShortcuts, (event?: KeyboardEvent) => void> = {
             SWITCH_AUTOMATIC_BORDERING: (event: KeyboardEvent | undefined) => {
                 preventDefault(event);
-                onSwitchAutomaticBordering(!automaticBordering);
+                if (!snapToolsDisabled) {
+                    onSwitchAutomaticBordering(!automaticBordering);
+                }
             },
             SWITCH_SNAP_TO_POINT: (event: KeyboardEvent | undefined) => {
                 preventDefault(event);
-                onSwitchSnapToPoint(!snapToPoint);
+                if (!snapToolsDisabled) {
+                    onSwitchSnapToPoint(!snapToPoint);
+                }
             },
             NEXT_OBJECT: (event: KeyboardEvent | undefined) => {
                 preventDefault(event);
